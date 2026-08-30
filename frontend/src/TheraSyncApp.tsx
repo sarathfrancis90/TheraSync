@@ -21,6 +21,37 @@ const CRISIS_HOTLINES = [
   "Crisis Text Line: text HOME to 741741",
 ];
 
+// A small Apple-inspired token set: soft neutrals, a single blue accent,
+// generous rounding, and shadow-led depth instead of heavy borders.
+const theme = {
+  bg: "#f5f5f7",
+  surface: "#ffffff",
+  surfaceMuted: "#fbfbfd",
+  border: "rgba(0, 0, 0, 0.08)",
+  textPrimary: "#1d1d1f",
+  textSecondary: "#6e6e73",
+  accent: "#0071e3",
+  // A darker variant for accent-colored *text*: #0071e3 on accentSoft (or
+  // white) only reaches ~4.15-4.70:1, below the 4.5:1 WCAG AA minimum for
+  // normal text. accentText keeps a clear safety margin (6.2:1 / 7.0:1)
+  // wherever accent color is used as a foreground rather than a fill.
+  accentText: "#0056b3",
+  accentSoft: "#e8f2ff",
+  danger: "#ff3b30",
+  dangerSoft: "#fff1f0",
+  success: "#1e7a3d",
+  successSoft: "#e9f9ee",
+  shadowSm: "0 1px 2px rgba(0,0,0,0.04), 0 2px 8px rgba(0,0,0,0.04)",
+  shadowMd: "0 2px 6px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.08)",
+  shadowLg: "0 24px 60px rgba(0,0,0,0.28)",
+  radiusSm: 10,
+  radiusMd: 14,
+  radiusLg: 20,
+  radiusPill: 980,
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+};
+
 function initials(name: string): string {
   return name
     .replace(/[,.].*$/, "")
@@ -273,24 +304,44 @@ export default function TheraSyncApp() {
   }, [matchedTherapists, selectedTherapist]);
 
   return (
-    <div style={{ maxWidth: 1080, margin: "0 auto", padding: 24, color: "#1f2937" }}>
-      <header style={{ borderBottom: "1px solid #e5e7eb", paddingBottom: 16, marginBottom: 24 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 700, margin: 0, color: "#111827" }}>
-          TheraSync Co-Pilot{" "}
+    <div
+      style={{
+        maxWidth: 1080,
+        margin: "0 auto",
+        padding: "40px 24px 64px",
+        color: theme.textPrimary,
+        fontFamily: theme.fontFamily,
+      }}
+    >
+      <header style={{ paddingBottom: 24, marginBottom: 32, borderBottom: `1px solid ${theme.border}` }}>
+        <h1
+          style={{
+            fontSize: 28,
+            fontWeight: 600,
+            letterSpacing: "-0.02em",
+            margin: 0,
+            color: theme.textPrimary,
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 10,
+          }}
+        >
+          TheraSync Co-Pilot
           <span
             style={{
               fontSize: 12,
-              backgroundColor: "#e0e7ff",
-              color: "#4338ca",
-              padding: "2px 8px",
-              borderRadius: 12,
-              marginLeft: 8,
+              fontWeight: 600,
+              backgroundColor: theme.accentSoft,
+              color: theme.accentText,
+              padding: "4px 10px",
+              borderRadius: theme.radiusPill,
             }}
           >
             WebMCP Connected
           </span>
         </h1>
-        <p style={{ margin: "4px 0 0", color: "#6b7280", fontSize: 14 }}>
+        <p style={{ margin: "8px 0 0", color: theme.textSecondary, fontSize: 15 }}>
           A clinical-triage-aware intake scheduling hub built on the WebMCP contract
         </p>
       </header>
@@ -298,141 +349,193 @@ export default function TheraSyncApp() {
       {bookedSuccess && (
         <div
           style={{
-            backgroundColor: "#ecfdf5",
-            border: "1px solid #a7f3d0",
-            color: "#065f46",
-            padding: 16,
-            borderRadius: 8,
+            backgroundColor: theme.successSoft,
+            color: theme.success,
+            padding: "16px 20px",
+            borderRadius: theme.radiusMd,
             marginBottom: 24,
+            fontSize: 14,
+            lineHeight: 1.5,
           }}
         >
-          <strong>Booking confirmed:</strong> {bookedSuccess}
+          <strong>Booking confirmed.</strong> {bookedSuccess}
         </div>
       )}
 
       {errorMessage && (
         <div
           style={{
-            backgroundColor: "#fef2f2",
-            border: "1px solid #fecaca",
-            color: "#991b1b",
-            padding: 16,
-            borderRadius: 8,
+            backgroundColor: theme.dangerSoft,
+            color: "#c0271d",
+            padding: "16px 20px",
+            borderRadius: theme.radiusMd,
             marginBottom: 24,
+            fontSize: 14,
+            lineHeight: 1.5,
           }}
         >
-          <strong>Error:</strong> {errorMessage}
+          <strong>Something went wrong.</strong> {errorMessage}
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+      <div className="thera-content-grid">
         <section>
-          <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>
+          <h2
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: "0.04em",
+              color: theme.textSecondary,
+              marginBottom: 14,
+            }}
+          >
             Matched Therapists ({matchedTherapists.length})
           </h2>
           {matchedTherapists.length === 0 ? (
             <div
               style={{
-                padding: 32,
-                border: "2px dashed #e5e7eb",
-                borderRadius: 8,
+                padding: 40,
+                borderRadius: theme.radiusLg,
+                border: `1px solid ${theme.border}`,
+                backgroundColor: theme.surfaceMuted,
                 textAlign: "center",
-                color: "#9ca3af",
+                color: theme.textSecondary,
+                fontSize: 14,
               }}
             >
               Waiting for the agent to run the triage and matching tool...
             </div>
           ) : (
-            matchedTherapists.map((t) => (
-              <div
-                key={t.id}
-                onClick={() => {
-                  setSelectedTherapist(t);
-                  setActiveSlot(t.slots[0]);
-                }}
-                style={{
-                  display: "flex",
-                  gap: 16,
-                  padding: 16,
-                  borderRadius: 8,
-                  border: selectedTherapist?.id === t.id ? "2px solid #6366f1" : "1px solid #e5e7eb",
-                  backgroundColor: selectedTherapist?.id === t.id ? "#f5f3ff" : "#ffffff",
-                  marginBottom: 12,
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
-                }}
-              >
+            matchedTherapists.map((t) => {
+              const isSelected = selectedTherapist?.id === t.id;
+              return (
                 <div
+                  key={t.id}
+                  onClick={() => {
+                    setSelectedTherapist(t);
+                    setActiveSlot(t.slots[0]);
+                  }}
                   style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: "50%",
-                    backgroundColor: "#6366f1",
-                    color: "#fff",
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: 700,
-                    fontSize: 18,
-                    flexShrink: 0,
+                    gap: 16,
+                    padding: 18,
+                    borderRadius: theme.radiusLg,
+                    border: isSelected ? `1.5px solid ${theme.accent}` : `1px solid ${theme.border}`,
+                    backgroundColor: isSelected ? theme.accentSoft : theme.surface,
+                    boxShadow: isSelected ? theme.shadowMd : theme.shadowSm,
+                    marginBottom: 12,
+                    cursor: "pointer",
+                    transition: "box-shadow 0.2s ease, border-color 0.2s ease",
                   }}
                 >
-                  {initials(t.name)}
-                </div>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: 16 }}>{t.name}</div>
-                  <div style={{ fontSize: 13, color: "#6b7280", marginBottom: 6 }}>{t.title}</div>
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    {t.modalities.map((m) => (
-                      <span
-                        key={m}
-                        style={{ fontSize: 11, backgroundColor: "#e5e7eb", padding: "2px 6px", borderRadius: 4 }}
-                      >
-                        {m}
-                      </span>
-                    ))}
+                  <div
+                    style={{
+                      width: 52,
+                      height: 52,
+                      borderRadius: "50%",
+                      backgroundColor: theme.accent,
+                      color: "#fff",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontWeight: 600,
+                      fontSize: 17,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {initials(t.name)}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: 16, color: theme.textPrimary }}>{t.name}</div>
+                    <div style={{ fontSize: 13, color: theme.textSecondary, marginBottom: 8 }}>{t.title}</div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      {t.modalities.map((m) => (
+                        <span
+                          key={m}
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 500,
+                            backgroundColor: "rgba(0,0,0,0.05)",
+                            color: theme.textSecondary,
+                            padding: "3px 9px",
+                            borderRadius: theme.radiusPill,
+                          }}
+                        >
+                          {m}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </section>
 
         <section>
-          <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Recurring Schedule</h2>
+          <h2
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: "0.04em",
+              color: theme.textSecondary,
+              marginBottom: 14,
+            }}
+          >
+            Recurring Schedule
+          </h2>
           {selectedTherapist ? (
-            <div style={{ border: "1px solid #e5e7eb", borderRadius: 8, padding: 16, backgroundColor: "#fafafa" }}>
-              <p style={{ fontSize: 14, color: "#4b5563", marginTop: 0 }}>
-                Selected therapist: <strong>{selectedTherapist.name}</strong>
+            <div
+              style={{
+                border: `1px solid ${theme.border}`,
+                borderRadius: theme.radiusLg,
+                padding: 20,
+                backgroundColor: theme.surface,
+                boxShadow: theme.shadowSm,
+              }}
+            >
+              <p style={{ fontSize: 14, color: theme.textSecondary, marginTop: 0, marginBottom: 16 }}>
+                Selected therapist: <strong style={{ color: theme.textPrimary }}>{selectedTherapist.name}</strong>
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {selectedTherapist.slots.map((slot) => (
-                  <button
-                    key={slot}
-                    onClick={() => setActiveSlot(slot)}
-                    style={{
-                      padding: "12px 16px",
-                      textAlign: "left",
-                      borderRadius: 6,
-                      border: activeSlot === slot ? "2px solid #6366f1" : "1px solid #d1d5db",
-                      backgroundColor: activeSlot === slot ? "#e0e7ff" : "#ffffff",
-                      cursor: "pointer",
-                      fontWeight: activeSlot === slot ? 600 : 400,
-                    }}
-                  >
-                    {slot} (recurring, locked for 8 weeks)
-                  </button>
-                ))}
+                {selectedTherapist.slots.map((slot) => {
+                  const isActive = activeSlot === slot;
+                  return (
+                    <button
+                      key={slot}
+                      onClick={() => setActiveSlot(slot)}
+                      style={{
+                        padding: "14px 16px",
+                        textAlign: "left",
+                        borderRadius: theme.radiusMd,
+                        border: isActive ? `1.5px solid ${theme.accent}` : `1px solid ${theme.border}`,
+                        backgroundColor: isActive ? theme.accentSoft : theme.surface,
+                        color: isActive ? theme.accentText : theme.textPrimary,
+                        cursor: "pointer",
+                        fontFamily: theme.fontFamily,
+                        fontSize: 14,
+                        fontWeight: isActive ? 600 : 400,
+                        transition: "all 0.15s ease",
+                      }}
+                    >
+                      {slot} · recurring, locked for 8 weeks
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : (
             <div
               style={{
-                padding: 32,
-                border: "1px dashed #e5e7eb",
-                borderRadius: 8,
+                padding: 40,
+                borderRadius: theme.radiusLg,
+                border: `1px solid ${theme.border}`,
+                backgroundColor: theme.surfaceMuted,
                 textAlign: "center",
-                color: "#9ca3af",
+                color: theme.textSecondary,
+                fontSize: 14,
               }}
             >
               Select a therapist on the left to view their recurring schedule
@@ -446,7 +549,9 @@ export default function TheraSyncApp() {
           style={{
             position: "fixed",
             inset: 0,
-            backgroundColor: "rgba(0,0,0,0.6)",
+            backgroundColor: "rgba(0,0,0,0.4)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -455,28 +560,49 @@ export default function TheraSyncApp() {
         >
           <div
             style={{
-              backgroundColor: "#ffffff",
-              borderRadius: 12,
-              padding: 24,
-              maxWidth: 500,
+              backgroundColor: theme.surface,
+              borderRadius: theme.radiusLg,
+              padding: 32,
+              maxWidth: 480,
               width: "90%",
-              borderTop: "6px solid #ef4444",
+              boxShadow: theme.shadowLg,
+              fontFamily: theme.fontFamily,
             }}
           >
-            <h3 style={{ color: "#b91c1c", marginTop: 0, fontSize: 18 }}>Safety alert: support is available now</h3>
-            <p style={{ color: "#374151", fontSize: 14, lineHeight: 1.6 }}>
+            <div
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: "50%",
+                backgroundColor: theme.dangerSoft,
+                color: theme.danger,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 22,
+                fontWeight: 700,
+                marginBottom: 16,
+              }}
+            >
+              !
+            </div>
+            <h3 style={{ color: theme.textPrimary, marginTop: 0, marginBottom: 8, fontSize: 19, fontWeight: 600 }}>
+              Support is available right now
+            </h3>
+            <p style={{ color: theme.textSecondary, fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
               Your message contains language associated with severe distress or crisis. Routine scheduling cannot
               provide immediate crisis intervention, so please reach out to a 24/7 support line right away:
             </p>
             <div
               style={{
-                backgroundColor: "#fef2f2",
-                padding: 12,
-                borderRadius: 6,
-                margin: "16px 0",
-                fontSize: 15,
+                backgroundColor: theme.dangerSoft,
+                padding: 16,
+                borderRadius: theme.radiusMd,
+                marginBottom: 24,
+                fontSize: 14,
                 fontWeight: 600,
-                color: "#991b1b",
+                color: "#c0271d",
+                lineHeight: 1.8,
               }}
             >
               {CRISIS_HOTLINES.map((line) => (
@@ -487,13 +613,15 @@ export default function TheraSyncApp() {
               onClick={() => setCrisisDetected(false)}
               style={{
                 width: "100%",
-                padding: "10px 0",
-                backgroundColor: "#374151",
+                padding: "13px 0",
+                backgroundColor: theme.textPrimary,
                 color: "#fff",
                 border: "none",
-                borderRadius: 6,
+                borderRadius: theme.radiusMd,
                 cursor: "pointer",
-                fontWeight: 500,
+                fontFamily: theme.fontFamily,
+                fontSize: 15,
+                fontWeight: 600,
               }}
             >
               Acknowledge and return to safe mode
@@ -507,7 +635,9 @@ export default function TheraSyncApp() {
           style={{
             position: "fixed",
             inset: 0,
-            backgroundColor: "rgba(0,0,0,0.6)",
+            backgroundColor: "rgba(0,0,0,0.4)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -516,56 +646,73 @@ export default function TheraSyncApp() {
         >
           <div
             style={{
-              backgroundColor: "#ffffff",
-              borderRadius: 12,
-              padding: 24,
-              maxWidth: 480,
+              backgroundColor: theme.surface,
+              borderRadius: theme.radiusLg,
+              padding: 32,
+              maxWidth: 460,
               width: "90%",
-              boxShadow: "0 20px 25px -5px rgba(0,0,0,0.2)",
+              boxShadow: theme.shadowLg,
+              fontFamily: theme.fontFamily,
             }}
           >
-            <div style={{ fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", color: "#6366f1", fontWeight: 700 }}>
+            <div
+              style={{
+                fontSize: 12,
+                textTransform: "uppercase",
+                letterSpacing: "0.06em",
+                color: theme.accentText,
+                fontWeight: 700,
+                marginBottom: 6,
+              }}
+            >
               WebMCP Approval Guard
             </div>
-            <h3 style={{ marginTop: 4, marginBottom: 16, fontSize: 18 }}>Confirm intake booking and informed consent</h3>
+            <h3 style={{ marginTop: 0, marginBottom: 18, fontSize: 19, fontWeight: 600, color: theme.textPrimary }}>
+              Confirm intake booking and informed consent
+            </h3>
 
             <div
               style={{
-                backgroundColor: "#f9fafb",
-                padding: 14,
-                borderRadius: 8,
+                backgroundColor: theme.surfaceMuted,
+                padding: 16,
+                borderRadius: theme.radiusMd,
                 fontSize: 13,
-                marginBottom: 16,
-                border: "1px solid #e5e7eb",
+                marginBottom: 18,
+                border: `1px solid ${theme.border}`,
+                lineHeight: 1.7,
+                color: theme.textPrimary,
               }}
             >
-              <div style={{ marginBottom: 6 }}>
-                <strong>Therapist:</strong> {pendingApproval.therapistName}
-              </div>
-              <div style={{ marginBottom: 6 }}>
-                <strong>Slot to lock:</strong> {pendingApproval.slot}
+              <div>
+                <span style={{ color: theme.textSecondary }}>Therapist</span> · {pendingApproval.therapistName}
               </div>
               <div>
-                <strong>Intake summary:</strong> {pendingApproval.intakeSummary}
+                <span style={{ color: theme.textSecondary }}>Slot to lock</span> · {pendingApproval.slot}
+              </div>
+              <div>
+                <span style={{ color: theme.textSecondary }}>Intake summary</span> · {pendingApproval.intakeSummary}
               </div>
             </div>
 
-            <p style={{ fontSize: 12, color: "#6b7280", lineHeight: 1.5 }}>
+            <p style={{ fontSize: 12, color: theme.textSecondary, lineHeight: 1.6, marginBottom: 24 }}>
               Clicking "Approve & sign" confirms you have read the informed consent agreement and authorize the
               system to lock this recurring slot.
             </p>
 
-            <div style={{ display: "flex", gap: 12, marginTop: 20 }}>
+            <div style={{ display: "flex", gap: 12 }}>
               <button
                 onClick={() => approvalResolverRef.current?.(false)}
                 style={{
                   flex: 1,
-                  padding: "10px 0",
-                  backgroundColor: "#f3f4f6",
-                  color: "#374151",
-                  border: "1px solid #d1d5db",
-                  borderRadius: 6,
+                  padding: "13px 0",
+                  backgroundColor: theme.surfaceMuted,
+                  color: theme.textPrimary,
+                  border: `1px solid ${theme.border}`,
+                  borderRadius: theme.radiusMd,
                   cursor: "pointer",
+                  fontFamily: theme.fontFamily,
+                  fontSize: 15,
+                  fontWeight: 500,
                 }}
               >
                 Decline
@@ -574,13 +721,15 @@ export default function TheraSyncApp() {
                 onClick={() => approvalResolverRef.current?.(true)}
                 style={{
                   flex: 2,
-                  padding: "10px 0",
-                  backgroundColor: "#6366f1",
+                  padding: "13px 0",
+                  backgroundColor: theme.accent,
                   color: "#ffffff",
                   border: "none",
-                  borderRadius: 6,
+                  borderRadius: theme.radiusMd,
                   fontWeight: 600,
                   cursor: "pointer",
+                  fontFamily: theme.fontFamily,
+                  fontSize: 15,
                 }}
               >
                 Approve & sign intake
