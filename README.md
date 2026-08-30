@@ -45,19 +45,21 @@ TheraSync/
 ## Architecture
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│                     Browser (Frontend)                    │
-│   [Agent / ChatGPT] ◄──WebMCP RPC──► [TheraSyncApp.tsx]   │
-└─────────────────────────────┬───────────────────────────-─┘
+┌──────────────────────────────────────────────────────────────┐
+│                      Browser (Frontend)                      │
+│    [Agent / ChatGPT] ◄──WebMCP RPC──► [TheraSyncApp.tsx]     │
+└─────────────────────────────┬────────────────────────────────┘
                               │ REST / JSON (via Nginx /api/ proxy)
                               ▼
-┌──────────────────────────────────────────────────────────┐
-│                  Backend (Node.js / Express)               │
-│  1. POST /api/triage       - crisis screening & matching  │
-│  2. POST /api/book/lock    - temporary slot lock           │
-│  3. POST /api/book/commit  - persist booking + consent log │
-│  4. GET  /api/health       - readiness probe                │
-└─────────────────────────────┬───────────────────────────-─┘
+┌──────────────────────────────────────────────────────────────┐
+│                 Backend (Node.js / Express)                  │
+│                                                              │
+│  1. POST /api/triage        - crisis screening & matching    │
+│  2. POST /api/book/lock     - temporary slot lock            │
+│  3. POST /api/book/commit   - persist booking + consent log  │
+│  4. POST /api/book/release  - release a lock early           │
+│  5. GET  /api/health        - readiness probe                │
+└─────────────────────────────┬────────────────────────────────┘
                               │ SQL
                               ▼
                         PostgreSQL 16
@@ -71,14 +73,35 @@ a real backend behind that tool layer to handle persistence, scheduling
 locks, and (eventually) integrations like calendars or SMS notifications —
 that's what the Express API and PostgreSQL database provide here.
 
-The frontend registers two WebMCP tools on `window.__WEBMCP_TOOLS__`:
+### WebMCP API surface
+
+Tools are registered with `document.modelContext.registerTool(tool, { signal })`.
+The spec moved `modelContext` from `Navigator` to `Document`, so
+`navigator.modelContext` is only used as a fallback for older builds where it
+still exists as a deprecated alias. Registration happens once, on mount, and the
+`AbortSignal` unregisters every tool on unmount — handlers read live component
+state through refs rather than re-registering, which would leave ghost tools
+registered under the same names.
+
+Each tool's `execute()` resolves to an MCP `CallToolResult`
+(`{ content: [{ type: "text", text }], isError }`). `isError` is set for calls
+that did not do what was asked, including deliberate refusals: a crisis
+interception, a declined approval, or an agent-side cancellation.
+
+If no `modelContext` is present, the tools are still exposed on
+`window.__WEBMCP_TOOLS__` and a warning is logged, so the page degrades
+predictably in a browser without WebMCP support.
+
+The two registered tools are:
 
 - `triage_and_match_therapists` — runs crisis safety screening on the
   client's narrative, then calls the backend to retrieve matching
   therapists and updates the UI.
 - `commit_intake_booking` — locks a recurring slot on the backend, then
   suspends and waits for an explicit human approval in a modal before
-  committing the booking. Declining resolves the tool call as rejected.
+  committing the booking. Declining resolves the tool call as rejected and
+  releases the lock; aborting the call's signal does the same, so a cancelled
+  tool call never leaves a slot reserved for the full lock TTL.
 
 ## Quick start
 
