@@ -48,5 +48,14 @@ VALUES
     ARRAY['Intimate Relationships', 'Family-of-Origin Trauma', 'Identity'],
     4.92,
     ARRAY['Wednesday 19:30', 'Friday 16:00']
+),
+(
+    'th_03',
+    'Dr. Amara Okafor, Psy.D.',
+    'Clinical Psychologist / Trauma Specialist',
+    ARRAY['EMDR', 'CBT', 'Somatic Experiencing'],
+    ARRAY['PTSD', 'Grief & Loss', 'Medical Trauma'],
+    4.95,
+    ARRAY['Tuesday 17:00', 'Thursday 12:00']
 )
 ON CONFLICT (id) DO NOTHING;

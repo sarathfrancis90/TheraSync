@@ -21,3 +21,6 @@ yarn-error.log*
 # Editor
 .vscode/
 .idea/
+
+# Build artifact: the SPA copied into the API image / E2E run
+backend/public/

@@ -6,13 +6,42 @@ export interface Therapist {
   specialties: string[];
   rating: number;
   slots: string[];
+  /** Attributable match score from the backend, present on triage results. */
+  matchScore?: number;
+  /** Human-readable reasons behind the score, e.g. "practises CBT". */
+  matchReasons?: string[];
 }
 
 export interface BookingIntent {
   therapistId: string;
   therapistName: string;
   slot: string;
-  intakeSummary: string;
+  /** Exactly what the agent supplied — shown to the human, never stored. */
+  originalSummary: string;
+  /** What will actually be stored and handed back to the agent. */
+  redactedSummary: string;
+  redactions: Array<{ type: string; count: number }>;
+}
+
+/** How much damage a tool call can do, surfaced in the governance log. */
+export type RiskTier = "READ" | "REVERSIBLE" | "IRREVERSIBLE";
+
+export type AuditStatus =
+  | "RUNNING"
+  | "ALLOWED"
+  | "REFUSED"
+  | "AWAITING_APPROVAL"
+  | "REJECTED"
+  | "CANCELLED"
+  | "ERROR";
+
+export interface AuditEntry {
+  id: string;
+  time: Date;
+  tool: string;
+  tier: RiskTier;
+  status: AuditStatus;
+  detail: string;
 }
 
 /**
