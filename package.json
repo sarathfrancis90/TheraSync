@@ -1,0 +1,19 @@
+{
+  "name": "therasync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebMCP therapist matching and intake booking, where the page holds the safety and privacy boundary.",
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:parity && npm run test:typecheck && npm run test:e2e",
+    "test:unit": "node --test backend/test/*.test.mjs",
+    "test:parity": "node --test test/safety-parity.test.mjs",
+    "test:typecheck": "npm --prefix frontend run typecheck",
+    "test:e2e": "npm --prefix frontend run build && node test/webmcp.e2e.mjs",
+    "build": "npm --prefix frontend run build",
+    "start:api": "node backend/server.js"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}

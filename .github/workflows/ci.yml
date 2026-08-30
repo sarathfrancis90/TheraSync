@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install root (test) dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Unit tests — crisis screening and PHI redaction
+        run: npm run test:unit
+
+      - name: Policy parity — frontend and backend safety rules must match
+        run: npm run test:parity
+
+      - name: Typecheck
+        run: npm run test:typecheck
+
+      - name: Install Chromium for the end-to-end agent harness
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end — drive the real app as an agent would
+        run: npm run test:e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the single-container image
+        run: docker build -t therasync:ci .
+      - name: Boot it and probe health
+        run: |
+          docker run -d --name therasync -p 8080:8080 therasync:ci
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8080/api/health; then exit 0; fi
+            sleep 2
+          done
+          echo "container did not become healthy"; docker logs therasync; exit 1
