@@ -234,20 +234,29 @@ export default function TheraSyncApp() {
         (window as any).__WEBMCP_TOOLS__ = tools;
 
         // Progressive enhancement: the WebMCP browser API is still an
-        // evolving proposal, exposed (where implemented) as
-        // `navigator.modelContext.registerTool`. Feature-detect and register
-        // through it so these tools are actually discoverable/invokable by a
-        // standard WebMCP host, not only readable off this window property.
+        // evolving proposal, and different hosts/origin trials have exposed
+        // it under different shapes (a batch `registerTools`, the documented
+        // `provideContext({ tools })`, or a per-tool `registerTool`). Every
+        // one of these expects the browser API descriptor shape
+        // (`inputSchema` + `execute`), not this app's internal tool shape
+        // (`input_schema` + `handler`), so normalize once and reuse the
+        // result for whichever entry point the host actually implements.
         const modelContext = (window.navigator as any).modelContext;
-        if (modelContext && typeof modelContext.registerTool === "function") {
-          tools.forEach((tool) => {
-            modelContext.registerTool({
-              name: tool.name,
-              description: tool.description,
-              inputSchema: tool.input_schema,
-              execute: tool.handler,
-            });
-          });
+        if (modelContext) {
+          const registeredTools = tools.map(({ name, description, input_schema, handler }) => ({
+            name,
+            description,
+            inputSchema: input_schema,
+            execute: handler,
+          }));
+
+          if (typeof modelContext.registerTools === "function") {
+            modelContext.registerTools(registeredTools);
+          } else if (typeof modelContext.provideContext === "function") {
+            modelContext.provideContext({ tools: registeredTools });
+          } else if (typeof modelContext.registerTool === "function") {
+            registeredTools.forEach((tool) => modelContext.registerTool(tool));
+          }
         }
 
         console.log(
